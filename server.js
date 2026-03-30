@@ -190,6 +190,20 @@ app.get('/health', (req, res) => {
   res.status(200).send('Server is healthy');
 });
 
+// Render completely blocks idle processes after 15 minutes.
+// This self-ping checks its own health endpoint every 14 minutes, completely circumventing it!
+const RENDER_EXTERNAL_URL = process.env.RENDER_EXTERNAL_URL;
+if (RENDER_EXTERNAL_URL) {
+  setInterval(async () => {
+    try {
+      await fetch(`${RENDER_EXTERNAL_URL}/health`);
+      console.log('Automated self-ping successful: Server kept alive!');
+    } catch (err) {
+      console.error('Self-ping failed:', err);
+    }
+  }, 14 * 60 * 1000); // 14 minutes in milliseconds
+}
+
 app.listen(port, () => {
   console.log(`Backend server is running on http://localhost:${port}`);
 });
